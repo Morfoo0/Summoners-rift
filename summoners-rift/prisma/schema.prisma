@@ -1,0 +1,138 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id            String           @id @default(uuid())
+  puuid         String           @unique
+  gameName      String
+  tagLine       String
+  profileIconId Int
+  summonerLevel Int
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+  leagueEntries LeagueEntry[]
+  masteries     ChampionMastery[]
+  teamMembers   TeamMember[]
+}
+
+model LeagueEntry {
+  id           String @id @default(uuid())
+  userId       String
+  user         User   @relation(fields: [userId], references: [id])
+  queueType    String
+  tier         String
+  rank         String
+  leaguePoints Int
+  wins         Int
+  losses       Int
+}
+
+model ChampionMastery {
+  id             String @id @default(uuid())
+  userId         String
+  user           User   @relation(fields: [userId], references: [id])
+  championId     Int
+  championName   String @default("")
+  championPoints Int
+}
+
+model Tournament {
+  id              String           @id @default(uuid())
+  name            String
+  game            String
+  status          String
+  format          String
+  region          String
+  maxTeams        Int
+  registeredTeams Int
+  startDate       DateTime
+  endDate         DateTime?
+  description     String?
+  rules           String?
+  createdAt       DateTime         @default(now())
+  teams           TeamOnTournament[]
+  matches         Match[]
+  announcements   Announcement[]
+  vods            Vod[]
+}
+
+model Team {
+  id          String           @id @default(uuid())
+  name        String
+  tag         String
+  captainId   String
+  wins        Int              @default(0)
+  losses      Int              @default(0)
+  createdAt   DateTime         @default(now())
+  members     TeamMember[]
+  tournaments TeamOnTournament[]
+  matchesAsA  Match[]          @relation("TeamA")
+  matchesAsB  Match[]          @relation("TeamB")
+}
+
+model TeamOnTournament {
+  id           String     @id @default(uuid())
+  teamId       String
+  tournamentId String
+  team         Team       @relation(fields: [teamId], references: [id])
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+
+  @@unique([teamId, tournamentId])
+}
+
+model TeamMember {
+  id        String  @id @default(uuid())
+  teamId    String
+  userId    String?
+  team      Team    @relation(fields: [teamId], references: [id])
+  user      User?   @relation(fields: [userId], references: [id])
+  gameName  String
+  tagLine   String
+  role      String
+  isCaptain Boolean @default(false)
+}
+
+model Match {
+  id           String     @id @default(uuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+  teamAId      String
+  teamBId      String
+  teamA        Team       @relation("TeamA", fields: [teamAId], references: [id])
+  teamB        Team       @relation("TeamB", fields: [teamBId], references: [id])
+  scheduledAt  DateTime
+  status       String
+  game         String
+  round        String
+  scoreA       Int?
+  scoreB       Int?
+}
+
+model Vod {
+  id           String     @id @default(uuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+  title        String
+  streamUrl    String
+  isLive       Boolean
+  viewerCount  Int?
+  duration     Int?
+  game         String
+  createdAt    DateTime   @default(now())
+}
+
+model Announcement {
+  id           String     @id @default(uuid())
+  tournamentId String
+  tournament   Tournament @relation(fields: [tournamentId], references: [id])
+  title        String
+  body         String
+  type         String
+  createdAt    DateTime   @default(now())
+}
