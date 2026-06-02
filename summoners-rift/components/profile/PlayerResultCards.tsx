@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
+import { useLang } from "@/components/layout/LanguageProvider";
 import { cn } from "@/utils/cn";
 
 interface PlayerResultCardsProps {
@@ -13,6 +14,7 @@ interface PlayerResultCardsProps {
 export function PlayerResultCards({ name, tag, region }: PlayerResultCardsProps) {
   const router = useRouter();
   const { data: session } = useSession();
+  const { t } = useLang();
   const qs = `name=${encodeURIComponent(name)}&tag=${encodeURIComponent(tag)}&region=${region}`;
   const role = session?.user?.role;
   const canScout = role === "ADMIN" || role === "CAPTAIN";
@@ -20,23 +22,23 @@ export function PlayerResultCards({ name, tag, region }: PlayerResultCardsProps)
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
       <Card
-        title="SoloQ"
-        description="Estadisticas de Solo/Duo, radar de desempeño, arquetipo y maestrias."
-        badge="Público"
+        title={t("playerSoloQ")}
+        description={t("playerSoloQDesc")}
+        badge="SoloQ"
         badgeStyle="text-muted border-border"
         onClick={() => router.push(`/jugadores/soloq?${qs}`)}
       />
       <Card
-        title="Competitivo"
-        description="Rendimiento en torneos de Summoners Rift, radar competitivo e historial."
+        title={t("playerCompetitive")}
+        description={t("playerCompetitiveDesc")}
         badge="Torneos"
         badgeStyle="text-muted border-border"
         onClick={() => router.push(`/jugadores/competitivo?${qs}`)}
       />
       <Card
-        title="Reclutamiento"
-        description="Disponibilidad, roles y notas para capitanes. Perfil de scouting."
-        badge={canScout ? "Visible" : "Privado"}
+        title={t("playerRecruitment")}
+        description={t("playerRecruitmentDesc")}
+        badge={canScout ? "Visible" : t("recruitmentPrivate")}
         badgeStyle={canScout ? "text-green border-green/30" : "text-muted border-border"}
         icon={!canScout ? <LockIcon /> : undefined}
         onClick={() => router.push(`/jugadores/reclutamiento?${qs}`)}

@@ -2,9 +2,17 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { SearchBar } from "@/components/profile/SearchBar";
 import { PlayerSummaryBar } from "@/components/profile/PlayerSummaryBar";
+import { PlayerRadar } from "@/components/profile/PlayerRadar";
+import { CompetitivePlayerRadar } from "@/components/profile/CompetitivePlayerRadar";
+import { calcRadar } from "@/lib/radar";
+import { getArchetype } from "@/lib/archetypes";
+import { getMockMatches } from "@/lib/mock/matches-radar";
+import { getMockProfile } from "@/lib/mock/profile-mock";
+import { calcCompetitiveRadar } from "@/lib/competitive-radar";
+import { getCompArchetype } from "@/lib/competitive-archetypes";
 
 interface ReclutamientoPageProps {
-  searchParams: Promise<{ name?: string; tag?: string; region?: string; debug?: string }>;
+  searchParams: Promise<{ name?: string; tag?: string; region?: string }>;
 }
 
 export default async function ReclutamientoPage({ searchParams }: ReclutamientoPageProps) {
@@ -47,7 +55,7 @@ export default async function ReclutamientoPage({ searchParams }: ReclutamientoP
           </svg>
           <p className="text-muted text-sm font-medium">Perfil de reclutamiento privado</p>
           <p className="text-muted text-xs mt-1 max-w-xs">
-            Solo el dueño del perfil, los lideres de equipo y los administradores de Summoners Rift pueden ver esta seccion.
+            Solo el dueño del perfil, los lideres de equipo y los administradores de Circus Rift pueden ver esta seccion.
             {!session?.user && " Inicia sesion con Discord para continuar."}
           </p>
         </div>
@@ -55,10 +63,21 @@ export default async function ReclutamientoPage({ searchParams }: ReclutamientoP
     );
   }
 
+  // ─── Datos SoloQ (mock en dev) ─────────────────
+  const mockProfile = getMockProfile();
+  const soloQMatches = getMockMatches(mockProfile.account.puuid);
+  const soloQRadar = calcRadar(soloQMatches, mockProfile.account.puuid);
+  const soloQArchetype = getArchetype(soloQRadar);
+
+  // ─── Datos Competitivo (desde BD) ────────────
+  const { radar: compRadar, summary: compSummary } = await calcCompetitiveRadar(name, tag);
+  const compArchetype = getCompArchetype(compRadar);
+
   return (
     <div className="max-w-6xl space-y-6">
       <SearchBar variant="full" />
       <PlayerSummaryBar name={name} tag={tag} region={r} />
+
       <div className="bg-card border border-border rounded-xl p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-bold text-gold uppercase tracking-wider">Perfil de Reclutamiento</h3>
@@ -91,6 +110,33 @@ export default async function ReclutamientoPage({ searchParams }: ReclutamientoP
           <p className="text-sm text-foreground">
             Busco equipo competitivo para torneos LAN. Main Ahri y Akali. Prefiero composiciones de pick.
           </p>
+        </div>
+
+        <div className="pt-3 border-t border-border">
+          <p className="text-xs text-muted">
+            {compSummary.tournamentsPlayed > 0
+              ? `${compSummary.tournamentsPlayed} torneos jugados, ${compSummary.wins}W ${compSummary.losses}L`
+              : "Aun sin participacion en torneos."}
+          </p>
+        </div>
+      </div>
+
+      <div className="bg-card border border-border rounded-xl p-5">
+        <h3 className="text-sm font-bold text-muted uppercase tracking-wider mb-4 text-center">
+          Comparativa de radares
+        </h3>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <PlayerRadar
+            values={soloQRadar}
+            archetype={soloQArchetype}
+            name={name}
+            tag={tag}
+            region={r}
+          />
+          <CompetitivePlayerRadar
+            values={compRadar}
+            archetype={compArchetype}
+          />
         </div>
       </div>
     </div>

@@ -68,16 +68,14 @@ export default async function ProfilePage() {
     masteries: [],
   };
 
-  if (process.env.NODE_ENV === "production") {
-    if (user.gameName && user.tagLine) {
-      const account = await getAccountByRiotId(user.gameName, user.tagLine).catch(() => null);
-      if (account) {
-        const region = "la1";
-        profile.summoner = await getSummonerByPuuid(region, account.puuid).catch(() => null);
-        if (profile.summoner) {
-          profile.leagueEntries = (await getLeagueEntries(region, profile.summoner.id).catch(() => [])) ?? [];
-          profile.masteries = (await getTopMasteries(region, account.puuid, 5).catch(() => [])) ?? [];
-        }
+  if (user.gameName && user.tagLine) {
+    const account = await getAccountByRiotId(user.gameName, user.tagLine).catch(() => null);
+    if (account) {
+      const region = "la1";
+      profile.summoner = await getSummonerByPuuid(region, account.puuid).catch(() => null);
+      if (profile.summoner) {
+        profile.leagueEntries = (await getLeagueEntries(region, profile.summoner.id).catch(() => [])) ?? [];
+        profile.masteries = (await getTopMasteries(region, account.puuid, 5).catch(() => [])) ?? [];
       }
     }
   }

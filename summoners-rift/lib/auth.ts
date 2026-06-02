@@ -26,14 +26,15 @@ export const authOptions: NextAuthOptions = {
   callbacks: {
     async session({ session, token }) {
       if (session.user) {
-        session.user.id = token.sub ?? "";
+        session.user.id = (token.userId as string) ?? token.sub ?? "";
         session.user.role = (token.role as string) ?? "PLAYER";
       }
       return session;
     },
     async jwt({ token, user, account }) {
+      const { db } = await import("@/lib/db");
+
       if (account && user) {
-        const { db } = await import("@/lib/db");
         let dbUser = await db.user.findUnique({
           where: { email: user.email! },
         });
@@ -50,6 +51,14 @@ export const authOptions: NextAuthOptions = {
         }
         token.role = dbUser.role;
         token.userId = dbUser.id;
+      } else if (token.userId) {
+        const dbUser = await db.user.findUnique({
+          where: { id: token.userId as string },
+          select: { role: true },
+        });
+        if (dbUser) {
+          token.role = dbUser.role;
+        }
       }
       return token;
     },

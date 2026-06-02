@@ -5,14 +5,15 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/utils/cn";
 import { SearchBar } from "@/components/profile/SearchBar";
 import { AuthSection } from "@/components/layout/AuthSection";
+import { useLang } from "@/components/layout/LanguageProvider";
 
 const navItems = [
-  { href: "/dashboard", label: "Inicio", icon: "home" },
-  { href: "/torneos", label: "Torneos", icon: "trophy" },
-  { href: "/rankings", label: "Rankings", icon: "chart" },
-  { href: "/team", label: "Equipos", icon: "users" },
-  { href: "/vods", label: "VODs", icon: "play" },
-  { href: "/profile", label: "Perfil", icon: "user" },
+  { href: "/dashboard", key: "sidebarHome", icon: "home" },
+  { href: "/torneos", key: "sidebarTournaments", icon: "trophy" },
+  { href: "/rankings", key: "sidebarRankings", icon: "chart" },
+  { href: "/team", key: "sidebarTeams", icon: "users" },
+  { href: "/vods", key: "sidebarVods", icon: "play" },
+  { href: "/profile", key: "sidebarProfile", icon: "user" },
 ];
 
 function NavIcon({ type, active }: { type: string; active: boolean }) {
@@ -74,6 +75,7 @@ function NavIcon({ type, active }: { type: string; active: boolean }) {
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { t, lang, setLang } = useLang();
 
   return (
     <aside className="fixed left-0 top-0 h-full w-64 bg-card border-r border-border flex flex-col z-50">
@@ -90,9 +92,12 @@ export function Sidebar() {
             </svg>
           </div>
           <span className="text-lg font-bold text-foreground tracking-tight">
-            Summoners<span className="text-gold">Rift</span>
+            Circus<span className="text-gold">Rift</span>
           </span>
         </Link>
+        <p className="text-[10px] text-muted mt-1.5 italic">
+          {t("welcome")}
+        </p>
       </div>
 
       <SearchBar variant="compact" />
@@ -112,11 +117,25 @@ export function Sidebar() {
               )}
             >
               <NavIcon type={item.icon} active={isActive} />
-              {item.label}
+              {t(item.key)}
             </Link>
           );
         })}
       </nav>
+
+      <div className="px-3 py-2 border-t border-border">
+        <button
+          onClick={() => setLang(lang === "es" ? "en" : "es")}
+          className="flex items-center gap-2 w-full px-3 py-2 rounded-lg text-xs text-muted hover:text-foreground hover:bg-card-hover transition-colors"
+        >
+          <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="2" x2="22" y1="12" y2="12" />
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+          </svg>
+          {lang === "es" ? "EN" : "ES"}
+        </button>
+      </div>
 
       <AuthSection />
     </aside>
