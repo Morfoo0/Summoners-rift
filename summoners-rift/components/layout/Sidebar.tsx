@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/utils/cn";
 import { SearchBar } from "@/components/profile/SearchBar";
+import { AuthSection } from "@/components/layout/AuthSection";
 
 const navItems = [
   { href: "/dashboard", label: "Inicio", icon: "home" },
@@ -117,17 +118,7 @@ export function Sidebar() {
         })}
       </nav>
 
-      <div className="p-4 border-t border-border">
-        <div className="flex items-center gap-3">
-          <div className="size-9 rounded-full bg-border flex items-center justify-center text-sm font-medium text-muted">
-            I
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-foreground truncate">Invocador</p>
-            <p className="text-xs text-muted truncate">invocador#LAN</p>
-          </div>
-        </div>
-      </div>
+      <AuthSection />
     </aside>
   );
 }
